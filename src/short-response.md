@@ -159,4 +159,6 @@ The starting value of **sum** is `0`.
 
 The value of `order` during the **first iteration** would be 45.
 
-### Whatgets returned?
+### What gets returned?
+
+It would perfom the equation: `sum (0) += order.total(45)` meaning **sum** is now equal to **45** and moves onto the next element of the array.
