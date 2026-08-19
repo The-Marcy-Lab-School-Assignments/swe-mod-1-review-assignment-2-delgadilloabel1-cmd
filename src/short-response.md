@@ -27,9 +27,9 @@ Part B: How would you modify the code so that reassigning `playlist2.songCount` 
 
 ### Response 1
 
-**Part A:** It will log `15` to the console because objects are passed by reference in JavaScript. When you assign `playlist2 = playlist1`, both variables point to the exact same location in memory, so mutating a property via `playlist2` changes the underlying object for both.
+**Part A:** It will log `15` to the console because `playlist1` and `playlist2` reference the same object in memory. When `playlist2` is assigned to `playlist1`, no new object is created. Both variables point to the same object, so changing `playlist2.songCount` also changes `playlist1.songCount`.
 
-**Part B:** To fix this, you must shallow copy the object using the spread operator to assign a brand new memory reference to `playlist2`.
+**Part B:** To prevent changes to `playlist2` from affecting `playlist1`, we can create a shallow copy of the object using the spread operator. This creates a new object with the same properties but a different reference in memory.
 
 **Corrected Code:**
 
@@ -62,10 +62,10 @@ For each task below, identify which array method (forEach, filter, map, find, or
 
 ### Response 2
 
-1. You would use **`filter`** because you are selecting a subset of items from an array based on a true/false condition.
-2. You would use **`find`** to locate the exact single student object matching the name condition, and then update their property.
-3. You would use **`reduce`** because you want to combine all the array elements down into a single cumulative numeric value.
-4. You would use **`map`** because you are transforming every item in the array into a new format while keeping the exact same array length.
+1. You would use **`filter`** because it creates a new array containing only the students who meet a specific condition. In this case, the condition is having a grade above 85\.
+2. You would use **`find`** because it searches the array and returns the first student object that matches a specific condition. Here, we would use it to find the student whose name is `"Destiny"` and then update their grade.
+3. You would use **`reduce`** because it combines all of the grades into a single value. We can use it to calculate the total of all grades and then divide that total by the number of students to find the average.
+4. You would use **`map`** because it transforms every student object into a new string while maintaining the same number of elements in the array. For example, each student could be transformed into a string such as `"Maya: 92"`.
 
 ---
 
@@ -87,7 +87,29 @@ console.log(upperCaseLetters);
 
 ### Response 3
 
-The error occurs because `capitalize()` is actively invoked immediately inside the `.map()` parameters, meaning it resolves to `undefined` before `.map()` can do anything with it. `.map()` expects a callback _function definition_, but it gets `undefined`, causing it to crash when trying to call an unresolvable function internally. To fix this, remove the parentheses and just pass the function reference, like `letters.map(capitalize)`, and avoid putting execution parentheses on your array method callbacks unless explicitly returning an inner function.
+The error occurs because `capitalize()` is being called immediately when it is passed to `.map()`. The parentheses `()` tell JavaScript to execute the function instead of passing the function itself as a callback.
+
+When `capitalize()` is called without an argument, the `str` parameter is `undefined`. The function then attempts to run `undefined.toUpperCase()`, which causes the error because `undefined` does not have a `toUpperCase()` method.
+
+The `.map()` method expects a callback function that it can call for each element in the array. Therefore, we should pass the function reference without calling it.
+
+**Corrected Code:**
+
+```js
+const letters \= \["a", "b", "c", "d"\];
+const capitalize \= (str) \=\> str.toUpperCase();
+
+const upperCaseLetters \= letters.map(capitalize);
+console.log(upperCaseLetters);
+```
+
+This will output:
+
+```js
+\["A", "B", "C", "D"\]
+```
+
+To avoid this error in the future, remember the difference between passing a function and calling a function. `letters.map(capitalize)` passes the function to `map`, while `letters.map(capitalize())` immediately executes the function before `map` can use it as a callback.
 
 ---
 
@@ -116,6 +138,31 @@ const grandTotal = orders.reduce((sum, order) => {
 
 ### Response 4
 
-**Part A:** `grandTotal` will equal `135` after this code runs completely.  
-**Part B:** The `0` sets the explicit starting value for the accumulator (`sum`) variable on the very first loop iteration. It is critical because if omitted, `reduce` defaults to using the entire first object as the accumulator, which would break your math by adding an object structure directly to a primitive number.  
-**Part C:** In the first iteration, `sum` starts at `0`, `order` equals the first object `{ id: 1, total: 45 }`, and the calculation returns the running total of `45`.
+**Part A:** `grandTotal` will equal **135** after the `reduce` method finishes.
+
+The calculation is:
+
+```js
+45 \+ 23 \+ 67 \= 135
+```
+
+**Part B:** The `0` at the end of the `reduce` method is the **initial value of the accumulator**, which is represented by `sum`.
+
+Because the initial value is `0`, the first iteration starts with `sum` equal to `0`. This allows the reducer to add each order's `total` to the running total.
+
+Without the `0`, `reduce` would use the first element of the array as the initial accumulator. In this case, that would be the first order object instead of a number, which would not work correctly with the calculation.
+**Part C:** During the **first iteration**:
+
+```js
+`sum` is `0` because that is the initial value provided to `reduce`.
+`order` is the first object in the `orders` array:
+  { id: 1, total: 45 }
+The function returns `sum + order.total`, which is:
+  0 \+ 45
+
+So the first iteration returns:
+
+45
+```
+
+After this iteration, `45` becomes the new value of `sum` for the next iteration.
